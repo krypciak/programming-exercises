@@ -1,4 +1,6 @@
 using namespace std;
+#include <sys/stat.h>
+#include <unistd.h>
 
 string rtrim(string s) {
   auto end = s.find_last_not_of(" \t\r\v\f\n");
@@ -28,7 +30,14 @@ bool testStrs(string &name, string inpS, string expS, bool passPrint = true) {
   if (!ok or passPrint) printT(name, expS, outS, inpS, ok);
   return ok;
 }
+bool fileExists(const string &name) {
+  struct stat buffer;
+  return (stat (name.c_str(), &buffer) == 0); 
+}
+
 bool test(string name, bool passPrint = true) {
+  if (!fileExists(name + ".in")) { println("file {}.in doesnt exist", name); return false; }
+  if (!fileExists(name + ".out")) { println("file {}.out doesnt exist", name); return false; }
   ifstream inp(name + ".in");
   ifstream exp(name + ".out");
 
