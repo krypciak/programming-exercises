@@ -18,11 +18,13 @@ void printT(string name, string expS, string outS, string inpS, bool ok) {
   if (ok) print("\e[32m\e[1m\u221A\e[0m\e[22m {} success\n", name);
   else print("\e[31m\e[1mx\e[0m\e[22m {} fail! expected: \n'{}'\n-----got: \n'{}'\n\n", name, expS.substr(0, limit), outS.substr(0, limit));
 }
-bool testStrs(string &name, string inpS, string expS, bool passPrint = true) {
+
+template<typename... Args>
+bool testStrs(string &name, string inpS, string expS, bool passPrint = true, Args&&... args) {
   stringstream inp(inpS);
   ostringstream out;
 
-  run(inp, out);
+  run(inp, out, forward<Args>(args)...);
   string outS = rtrim(out.str());
 
   expS = rtrim(expS);
@@ -35,13 +37,15 @@ bool fileExists(const string &name) {
   return (stat (name.c_str(), &buffer) == 0); 
 }
 
-bool test(string name, bool passPrint = true) {
+template<typename... Args>
+bool test(string name, bool passPrint = true, Args&&... args) {
   if (!fileExists(name + ".in")) { println("file {}.in doesnt exist", name); return false; }
   if (!fileExists(name + ".out")) { println("file {}.out doesnt exist", name); return false; }
+
   ifstream inp(name + ".in");
   ifstream exp(name + ".out");
 
   string inpS(istreambuf_iterator<char>{inp}, {});
   string expS(istreambuf_iterator<char>{exp}, {});
-  return testStrs(name, inpS, expS, passPrint);
+  return testStrs(name, inpS, expS, passPrint, forward<Args>(args)...);
 }
