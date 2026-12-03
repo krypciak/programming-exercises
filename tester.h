@@ -1,6 +1,8 @@
 using namespace std;
 #include <sys/stat.h>
 #include <unistd.h>
+#include <utility>
+#include <sstream>
 
 string rtrim(string s) {
   auto end = s.find_last_not_of(" \t\r\v\f\n");
