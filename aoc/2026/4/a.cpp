@@ -2,26 +2,20 @@
 using namespace std;
 using ll = long long;
 
-ll solveSeq(string seq) {
-  vector<vector<int>> charPos(127);
+ll solveSeq(const string &seq) {
   int n = (int)seq.size();
+  vector<int> charPos;
   for (int i = 0; i < n; i++) {
     char c = seq[i];
     if (c == '?') continue;
-    charPos[c].push_back(i);
+    charPos.push_back(i);
   }
-  vector<char> charUsed;
-  for (int c = 1; c < 127; c++) if (charPos[c].size() > 0) charUsed.push_back(c);
-
-  if (charUsed.size() <= 1) return 1;
 
   auto checkMod = [&](int mod) {
-    vector<char> taken(mod, 0);
-    for (char c : charUsed) {
-      for (int i : charPos[c]) {
-        int imod = i % mod;
-        if (taken[imod] and taken[imod] != c) return false;
-        taken[imod] = c;
+    for (int i : charPos) {
+      char c = seq[i];
+      for (int j = i % mod; j < n; j += mod) {
+        if (seq[j] != '?' and seq[j] != c) return false;
       }
     }
     return true;
