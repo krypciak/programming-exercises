@@ -10,16 +10,10 @@ pair<ll, ll> calcPos(ll x, ll n) {
   return {i, j};
 }
 
-char charAtRecursive(ll x, ll n, vector<vector<char>> &segments) {
+char charAtRecursive(ll x, ll n, const string &seed) {
   auto [i, j] = calcPos(x, n);
-  if (segments[i].size() > 0) return segments[i][j];
-
-  vector<char> &seg = segments[i] = vector<char>(i);
-
-  for (ll k = 0; k < i; k++) {
-    seg[k] = charAtRecursive(2*(i-1)-k, n, segments);
-  }
-  return seg[j];
+  if (i == 0) return seed[j];
+  return charAtRecursive(2*(i-1)-j, n, seed);
 }
 
 int run(istream &cin, ostream &cout, bool isPart2) {
@@ -37,13 +31,8 @@ int run(istream &cin, ostream &cout, bool isPart2) {
 
   ll n = (ll)seed.size();
 
-  ll maxI = calcPos(ps+pl-1, n).first;
-
-  vector<vector<char>> segments(maxI+1);
-  segments[0] = vector<char>(seed.begin(), seed.end());
-
   for (ll x = ps; x < ps+pl; x++) {
-    cout << charAtRecursive(x, n, segments);
+    cout << charAtRecursive(x, n, seed);
   }
   cout << '\n';
 
