@@ -98,57 +98,56 @@ ll solveGrid(vector<string> &grid, bool isPart2) {
     }
     return res;
   } else {
-    auto printGrid = [&](const vector<pt> robots) {
-      map<pt, int> robotsAt;
-      for (int r = 0; r < rc; r++) robotsAt[robots[r]] = r;
-      for (int y = 0; y < h; y++) {
-        print("  ");
-        for (int x = 0; x < w; x++) {
-          char c = grid[y][x];
-          if (c == '@') c = '.';
-          bool hasRobot = robotsAt.contains({x, y});
-          if (hasRobot) c = c == 'S' ? 'X' : '@';
-
-          print("{}", c);
-        }
-        println();
+    auto heur = [&](const vector<pt>& robots) {
+      short mx = 0;
+      for (int r = 0; r < rc; r++) {
+        auto [x, y] = robots[r];
+        mx = max(mx, shelterDists[r][y][x]);
       }
+      return mx;
     };
 
-    const bool debug = false;
+    struct Entry {
+      vector<pt> robots;
+      int g;
+      ull hash;
+    };
+    auto cmp = [&](const Entry& a, const Entry& b) {
+      return a.g + heur(a.robots) > b.g + heur(b.robots);
+    };
+    priority_queue<Entry, vector<Entry>, decltype(cmp)> q(cmp);
+    q.push({robots, 0, hashRobots(robots, w)});
 
-    unordered_set<ull> visited{hashRobots(robots, w)};
-    vector<vector<pt>> toVisit{robots};
-    for (int d = 1; !toVisit.empty(); d++) {
-      if (debug) println("d: {}", d);
-      vector<vector<pt>> toVisitCopy = toVisit;
-      toVisit = {};
-      for (const auto &robots : toVisitCopy) {
-        if (debug) println("  robots: {}", robots);
-        if (debug) printGrid(robots);
-        for (auto [ax, ay] : offsets(0, 0)) {
-          int atDest = 0;
-          vector<pt> newRobots(rc);
-          for (int r = 0; r < rc; r++) {
-            auto [rx, ry] = robots[r];
-            int nx = rx+ax;
-            int ny = ry+ay;
-            if (grid[ny][nx] == '#') nx = rx, ny = ry;
-            newRobots[r] = {nx, ny};
-            if (orderedShelters[r] == pt{nx, ny}) atDest++;
-          }
-          if (debug) println("    move: {}, {}, atDest: {}", ax, ay, atDest);
-          if (atDest == rc) return d;
+    unordered_set<ull> closed;
 
-          ll hash = hashRobots(newRobots, w);
-          if (debug) println("  move, already visited: {}", visited.contains(hash));
-          if (visited.contains(hash)) continue;
-          toVisit.push_back(newRobots);
-          visited.insert(hash);
+    while (!q.empty()) {
+      auto [robots, d, hash] = q.top();
+      q.pop();
+
+      if (!closed.insert(hash).second) continue;
+
+      bool allReached = true;
+      for (int r = 0; r < rc and allReached; r++) {
+        auto [x, y] = robots[r];
+        allReached = orderedShelters[r] == pt{x, y};
+      }
+      if (allReached) return d;
+
+      for (auto [ax, ay] : offsets(0, 0)) {
+        vector<pt> newRobots(rc);
+        for (int r = 0; r < rc; r++) {
+          auto [rx, ry] = robots[r];
+          int nx = rx+ax;
+          int ny = ry+ay;
+          if (grid[ny][nx] == '#') nx = rx, ny = ry;
+          newRobots[r] = {nx, ny};
         }
+        ull hash = hashRobots(newRobots, w);
+        if (closed.contains(hash)) continue;
+        q.push({newRobots, d+1, hash});
       }
     }
-    assert("not found");
+    assert(false);
     return 0;
   }
 }
