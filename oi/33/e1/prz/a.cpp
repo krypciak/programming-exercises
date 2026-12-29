@@ -49,11 +49,11 @@ struct TreeNode {
   }
 
   void prt(int indent = 0) {
-    print("{}\"{}\", leaf: {}, maxAccLen: {}: [{}", string(indent*2, ' '), str, isLeaf, maxAccLen, childrenList.size() == 0 ? "" : "\n");
+    // print("{}\"{}\", leaf: {}, maxAccLen: {}: [{}", string(indent*2, ' '), str, isLeaf, maxAccLen, childrenList.size() == 0 ? "" : "\n");
     for (auto child : childrenList) {
       child.prt(indent+1);
     }
-    print("{}]\n", childrenList.size() == 0 ? "" : string(indent*2, ' '));
+    // print("{}]\n", childrenList.size() == 0 ? "" : string(indent*2, ' '));
   }
 
   vector<char> rec() {
