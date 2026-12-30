@@ -21,14 +21,14 @@ struct Box {
     vars[5] = {c, b, a};
   }
 
-  void printSizes() { print("[{}, {}, {}]\n", sizes[0], sizes[1], sizes[2]); }
-
-  void printVars() {
-    for (int i = 0; i < 6; i++) {
-      print("[{}, {}, {}]\n", vars[i][0], vars[i][1], vars[i][2]);
-    }
-    print("\n");
-  }
+  // void printSizes() { print("[{}, {}, {}]\n", sizes[0], sizes[1], sizes[2]); }
+  //
+  // void printVars() {
+  //   for (int i = 0; i < 6; i++) {
+  //     print("[{}, {}, {}]\n", vars[i][0], vars[i][1], vars[i][2]);
+  //   }
+  //   print("\n");
+  // }
 };
 
 int run(istream &cin, ostream &cout) {
